@@ -56,7 +56,23 @@ const driver_rgb_t ICN1065_REG_VALUE[ICN1065_REG_CNT] = {
     {0x1600, 0x1600, 0x1600},
     {0x1800, 0x1800, 0x1800},
     {0x1906, 0x1906, 0x1906},
-    {0x1c60, 0x1c60, 0x1c60},
+    // Register 0x1C: the per-channel LED current gain. Its low 5 bits are a
+    // 0..31 gain over the 0x60 base, so the original 0x1c60 was gain 0 -- the
+    // minimum of the range, which left the panel far dimmer than the hardware
+    // can drive. 0x1c7f is gain 31, the maximum.
+    //
+    // Confirmed on hardware (64x32 1/8-scan ICND1065L, 2x4 modules): raising
+    // this is the only register of five tried that changed brightness at all.
+    // Of the 25 1/8-scan panel profiles in board707/DMD_STM32, only 3 use gain
+    // 0; 22 run at gain 18..27 and one at 31.
+    //
+    // Each channel has its own gain, so these three words are also the panel's
+    // white balance -- red, green and blue LEDs differ in efficiency at the
+    // same current. They are set equal here; trim them apart for neutral white.
+    //
+    // NOTE: this raises LED current continuously. Check the supply can deliver
+    // it and that the module stays within its thermal rating.
+    {0x1c7f, 0x1c7f, 0x1c7f},
     {0x1dca, 0x1dca, 0x1dca},
     {0x1e73, 0x1e73, 0x1e73},
     {0x1f00, 0x1f00, 0x1f00},
